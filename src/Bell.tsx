@@ -33,7 +33,7 @@ export default function Bell({ isAdmin }: { isAdmin: boolean }) {
       </button>
       <div id="notifications" className="menu notifications" popover="auto">
         <p>
-          <strong>Membership expiry</strong>
+          <strong>Notifications</strong>
           <small>{items.length ? 'Ending within 7 days' : 'Nothing ends within 7 days.'}</small>
         </p>
         {items.length > 0 && (

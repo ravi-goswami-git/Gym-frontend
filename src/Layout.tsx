@@ -1,8 +1,10 @@
 import './styles/Layout.scss'
+import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import type { Area } from './api'
 import { roleName, useAuth } from './auth'
 import Bell from './Bell'
+import Clock from './Clock'
 import Icon, { type IconName } from './Icon'
 import ThemeButton from './ThemeButton'
 
@@ -17,6 +19,7 @@ const superAdminMenu: Item[] = [
 const adminMenu: Item[] = [
   ['/admin', 'Dashboard', 'dashboard'],
   ['/admin/members', 'Members', 'members', 'Members'],
+  ['/admin/news', 'News and posters', 'news', 'News'],
   ['/admin/memberships', 'Memberships', 'card', 'Payments'],
   ['/admin/payments', 'Payments', 'billing', 'Payments'],
   ['/admin/check-ins', 'Check-ins', 'checkin', 'Attendance'],
@@ -34,6 +37,7 @@ export default function Layout() {
   const { user: signedIn, setSession } = useAuth()
   const navigate = useNavigate()
   const user = signedIn!
+  const [open, setOpen] = useState(localStorage.getItem('sidebar') !== 'closed')
 
   const menu: Item[] = user.mustChangePassword
     ? []
@@ -43,29 +47,43 @@ export default function Layout() {
         ? adminMenu.filter(([, , , area]) => !area || user.access?.[area])
         : [['/member', 'Home', 'dashboard']]
 
+  function toggleSidebar() {
+    localStorage.setItem('sidebar', open ? 'closed' : 'open')
+    setOpen(!open)
+  }
+
   function signOut() {
     setSession(null)
     navigate('/', { replace: true })
   }
 
   return (
-    <div className="shell">
+    <div className={open ? 'shell' : 'shell closed'}>
       <aside className="sidebar">
-        <span className="brand">
-          <img src="/favicon.svg" alt="" width="28" height="28" />
-          {user.gymName ?? 'Be-Fit Gym'}
-        </span>
-        <nav aria-label="Main">
+        <div className="sidebar-top">
+          <span className="brand">
+            <img src="/favicon.svg" alt="" width="28" height="28" />
+            {user.gymName ?? 'Be-Fit Gym'}
+          </span>
+          <button
+            type="button" className="round sidebar-button" onClick={toggleSidebar}
+            aria-label={open ? 'Close the side menu' : 'Open the side menu'} aria-expanded={open} aria-controls="main-menu"
+          >
+            <Icon name="menu" />
+          </button>
+        </div>
+        <nav id="main-menu" aria-label="Main">
           {menu.map(([to, label, icon]) => (
-            <NavLink key={to} to={to} end={to === '/admin' || to === '/super-admin'}>
+            <NavLink key={to} to={to} end={to === '/admin' || to === '/super-admin'} title={open ? undefined : label}>
               <Icon name={icon} />
-              {label}
+              <span>{label}</span>
             </NavLink>
           ))}
         </nav>
       </aside>
       <div className="page">
         <header className="topbar">
+          <Clock userId={user.id} />
           {user.role !== 'SuperAdmin' && !user.mustChangePassword && <Bell isAdmin={user.role === 'Admin'} />}
           <ThemeButton />
           <button type="button" className="profile" popoverTarget="profile-menu">

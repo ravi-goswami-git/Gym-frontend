@@ -12,8 +12,8 @@
   --accent: #7c2ff2;
   --accent-2: #9d3df5;
   --link: #c3a0ff;
-  --lime: #c6f432;
-  --good: #a5e34a;
+  --lime: #24bf62;
+  --good: #24bf6a;
   --good-bg: rgb(120 190 30 / 0.2);
   --warn: #ffc35c;
   --warn-bg: rgb(240 160 0 / 0.18);
@@ -24,7 +24,7 @@
   --shadow: 0 16px 40px rgb(0 0 0 / 0.35);
   --blur: blur(20px) saturate(1.4);
   --series-1: #9b5cff;
-  --series-2: #6ba01f;
+  --series-2: #24bf6a;
   --series-3: #e0559b;
   --series-4: #c98500;
   --series-other: #7d7894;
@@ -142,7 +142,8 @@ form {
   }
 }
 
-label {
+label,
+.field {
   display: grid;
   gap: 0.35rem;
   font-weight: 600;
@@ -150,7 +151,6 @@ label {
 }
 
 input,
-select,
 textarea {
   font: inherit;
   font-weight: 450;
@@ -162,11 +162,6 @@ textarea {
   border-radius: 10px;
   background: var(--field);
   color: inherit;
-}
-
-option {
-  background: var(--solid);
-  color: var(--ink);
 }
 
 input[type='checkbox'],
@@ -299,8 +294,7 @@ label.check {
   gap: 0.75rem;
   margin-bottom: 1rem;
 
-  input,
-  select {
+  input {
     width: auto;
   }
 }
@@ -391,4 +385,18 @@ dd {
     --glass: var(--solid);
     --blur: none;
   }
+}
+
+/* A news picture, always shown whole */
+.poster {
+  display: block;
+  max-width: 100%;
+  max-height: 36rem;
+  margin-inline: auto;
+  border-radius: 12px;
+}
+
+.editor .poster {
+  max-height: 14rem;
+  margin: 0 0 0.6rem;
 }

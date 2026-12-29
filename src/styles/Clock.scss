@@ -1,0 +1,67 @@
+.clock {
+  margin-right: auto;
+
+  > button {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.3rem 1rem 0.3rem 0.8rem;
+    border: 1px solid var(--edge);
+    border-radius: 99px;
+    background: var(--glass);
+    color: inherit;
+    text-align: left;
+    line-height: 1.2;
+    white-space: nowrap;
+
+    &:hover {
+      border-color: var(--link);
+    }
+  }
+
+  strong {
+    font-variant-numeric: tabular-nums;
+  }
+
+  small {
+    display: block;
+    font-weight: 450;
+  }
+
+  .icon {
+    color: var(--link);
+  }
+}
+
+/* Opens in the middle of the screen where a browser cannot place it under the button. */
+.clock-settings {
+  width: min(20rem, calc(100vw - 2rem));
+  padding: 1rem;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--solid);
+  color: inherit;
+  box-shadow: var(--shadow);
+
+  &:popover-open {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  @supports (position-area: bottom span-right) {
+    inset: auto;
+    margin: 0.5rem 0;
+    position-area: bottom span-right;
+  }
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    flex-wrap: wrap;
+  }
+
+  .clock {
+    order: 1;
+    width: 100%;
+  }
+}

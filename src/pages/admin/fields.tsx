@@ -3,6 +3,7 @@ import { useEffect, useState, type ComponentProps, type ReactNode } from 'react'
 import { Link, NavLink } from 'react-router'
 import { api, type Area } from '../../api'
 import { useAuth } from '../../auth'
+import Select from '../../Select'
 
 export interface Option {
   id: number
@@ -65,13 +66,13 @@ export function Choice({ label, name, options = [], value, valueName, none }: Ch
   const all = options.map((o) => (typeof o === 'string' ? { id: o as number | string, name: words(o) } : o))
   if (value != null && valueName && !all.some((o) => o.id === value)) all.push({ id: value, name: valueName })
   return (
-    <label>
+    <div className="field">
       {label}
-      <select name={name} defaultValue={value ?? ''} required={none === undefined}>
-        <option value="" disabled={none === undefined}>{none ?? 'Choose'}</option>
-        {all.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-      </select>
-    </label>
+      <Select
+        label={label} name={name} value={value} required={none === undefined}
+        options={none === undefined ? all : [{ id: '', name: none }, ...all]}
+      />
+    </div>
   )
 }
 

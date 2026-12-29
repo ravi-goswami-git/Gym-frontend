@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { api, type Area } from '../../api'
 import { useAuth } from '../../auth'
+import Select from '../../Select'
 import Icon, { type IconName } from '../../Icon'
 import { Donut, TrendChart } from './charts'
 import { Badge, day, money, time, useOptions } from './fields'
@@ -114,16 +115,14 @@ export default function Dashboard() {
       <div className="toolbar">
         <div>
           <h1>{greeting()}, {user.fullName.split(' ')[0]}</h1>
-          <p>Here is how {user.gymName} is doing.</p>
+          <p>Here is how <strong>{user.gymName}</strong> is doing.</p>
         </div>
         <div className="filters">
-          <select aria-label="Branch" value={branch} onChange={(e) => setBranch(e.target.value)}>
-            <option value="">All branches</option>
-            {options?.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-          </select>
-          <select aria-label="Period" value={days} onChange={(e) => setDays(Number(e.target.value))}>
-            {[7, 30, 90].map((d) => <option key={d} value={d}>Last {d} days</option>)}
-          </select>
+          <Select label="Branch" options={[{ id: '', name: 'All branches' }, ...(options?.branches ?? [])]} value={branch} onChange={setBranch} />
+          <Select
+            label="Period" options={[7, 30, 90].map((d) => ({ id: d, name: `Last ${d} days` }))}
+            value={days} onChange={(d) => setDays(Number(d))}
+          />
         </div>
       </div>
       <p className="error" role="alert">{error}</p>
