@@ -15,6 +15,7 @@ export const areaName = {
   Equipment: 'Equipment',
   Expenses: 'Expenses',
   Reports: 'Reports',
+  News: 'News and posters',
 }
 export type Area = keyof typeof areaName
 export const areas = Object.keys(areaName) as Area[]
@@ -85,6 +86,18 @@ export interface Expiry {
   status: 'Active' | 'Frozen'
 }
 
+/** News or a poster from the gym. */
+export interface Post {
+  id: number
+  title: string
+  body: string | null
+  hasImage: boolean
+  /** The day the news is about. */
+  forDate: string | null
+  postedAt: string
+  isActive: boolean
+}
+
 export const endsIn = (daysLeft: number) =>
   daysLeft === 0 ? 'Ends today' : daysLeft === 1 ? 'Ends tomorrow' : `Ends in ${daysLeft} days`
 
@@ -115,7 +128,10 @@ export function setSessionEndedHandler(handler: () => void) {
   onSessionEnded = handler
 }
 
-async function request<T>(path: string, body?: unknown, method = body === undefined ? 'GET' : 'POST'): Promise<T> {
+async function request<T>(
+  path: string, body?: unknown, method = body === undefined ? 'GET' : 'POST',
+  read: (response: Response) => Promise<unknown> = (response) => response.json(),
+): Promise<T> {
   const token = loadSession()?.token
   let response: Response
   try {
@@ -131,7 +147,7 @@ async function request<T>(path: string, body?: unknown, method = body === undefi
     throw new Error('Cannot reach the server. Check that the backend is running, then try again.')
   }
 
-  if (response.ok) return (await response.json()) as T
+  if (response.ok) return (await read(response)) as T
   // Ignore a late answer to a token that has since been replaced.
   if (response.status === 401 && token && token === loadSession()?.token) onSessionEnded()
   if (response.status === 429) throw new Error('Too many attempts. Wait one minute, then try again.')
@@ -147,6 +163,7 @@ export const api = {
   changePassword: (currentPassword: string, newPassword: string) =>
     request<Session>('/api/auth/change-password', { currentPassword, newPassword }),
   get: <T>(path: string) => request<T>(`/api/${path}`),
+  image: (path: string) => request<Blob>(`/api/${path}`, undefined, 'GET', (response) => response.blob()),
   put: (path: string, body: unknown = {}) => request(`/api/${path}`, body, 'PUT'),
   save: (path: string, id: number | null, body: unknown) =>
     id === null ? request(`/api/${path}`, body) : request(`/api/${path}/${id}`, body, 'PUT'),

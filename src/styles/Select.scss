@@ -1,0 +1,100 @@
+.select {
+  position: relative;
+  min-width: 0;
+
+  > button {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.65rem 2.4rem 0.65rem 0.8rem;
+    border: 1px solid var(--field-edge);
+    border-radius: 10px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238478b3' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 0.8rem center / 1.1rem no-repeat var(--field);
+    color: inherit;
+    font-weight: 450;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    &:hover {
+      border-color: var(--link);
+    }
+  }
+}
+
+/* Holds the choice for the form. It lies unseen behind the button. */
+.select > .select-value {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  min-height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Opens in the middle of the screen where a browser cannot place it under the button. */
+.select-card {
+  width: 14rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.4rem;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--solid);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  font-size: 0.9rem;
+  font-weight: 450;
+
+  @supports (position-area: bottom span-right) {
+    inset: auto;
+    margin: 0.35rem 0;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+
+  > input[type='text'] {
+    width: 100%;
+    min-height: 2.2rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 8px;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0.35rem 0 0;
+    padding: 0;
+    max-height: 11rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  li {
+    padding: 0.35rem 0.6rem;
+    border-radius: 7px;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+
+    &:hover,
+    &.active {
+      background: rgb(140 90 255 / 0.16);
+    }
+
+    &.active {
+      box-shadow: inset 0 0 0 1.5px var(--link);
+    }
+
+    &[aria-selected='true'] {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 600;
+    }
+  }
+
+  p {
+    margin: 0;
+    padding: 0.5rem 0.6rem;
+    color: var(--muted);
+  }
+}

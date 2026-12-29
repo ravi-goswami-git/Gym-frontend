@@ -6,7 +6,8 @@ import Account from './pages/Account'
 import { Memberships, MembershipPlans, Payments } from './pages/admin/Billing'
 import { Bookings, Classes, Sessions } from './pages/admin/Classes'
 import Dashboard from './pages/admin/Dashboard'
-import { Equipment, Expenses, Reports } from './pages/admin/Operations'
+import News from './pages/admin/News'
+import { Equipment, EquipmentHistory, Expenses, Reports } from './pages/admin/Operations'
 import { Attendance, Branches, Members, Trainers } from './pages/admin/People'
 import { Diets, Workouts } from './pages/admin/Training'
 import Home from './pages/Home'
@@ -59,8 +60,10 @@ export default function App() {
           <Route path="/admin/plans" element={<MembershipPlans />} />
           <Route path="/admin/branches" element={<Branches />} />
           <Route path="/admin/equipment" element={<Equipment />} />
+          <Route path="/admin/equipment/history" element={<EquipmentHistory />} />
           <Route path="/admin/expenses" element={<Expenses />} />
           <Route path="/admin/reports" element={<Reports />} />
+          <Route path="/admin/news" element={<News />} />
         </Route>
         <Route element={<Only role="User" />}>
           <Route path="/member" element={<Home />} />

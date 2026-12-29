@@ -1,8 +1,10 @@
 import '../styles/Home.scss'
 import { useEffect, useState } from 'react'
-import { api, endsIn, type Expiry } from '../api'
+import { api, endsIn, type Expiry, type Post } from '../api'
 import { useAuth } from '../auth'
+import PostImage from '../PostImage'
 import { day } from './admin/fields'
+import { useList } from './Manage'
 
 export default function Home() {
   const user = useAuth().user!
@@ -11,6 +13,7 @@ export default function Home() {
   useEffect(() => {
     api.get<Expiry[]>('member/membership').then(setMemberships, (e: Error) => setError(e.message))
   }, [])
+  const news = useList<Post>('member/news')
   const mine = memberships?.[0]
 
   return (
@@ -39,6 +42,22 @@ export default function Home() {
         </dl>
       )}
       {memberships?.length === 0 && <p className="notice">You have no membership yet. Ask at your gym's front desk.</p>}
+      <p className="error" role="alert">{news.error}</p>
+      {!!news.items?.length && (
+        <section>
+          <h2>News from your gym</h2>
+          <div className="news">
+            {news.items.map((p) => (
+              <article key={p.id} className="card">
+                {p.hasImage && <PostImage path={`member/news/${p.id}/image`} alt={`Poster: ${p.title}`} />}
+                <h3>{p.title}</h3>
+                <small>{day(p.forDate ?? p.postedAt)}</small>
+                {p.body && <p>{p.body}</p>}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
     </>
   )
 }

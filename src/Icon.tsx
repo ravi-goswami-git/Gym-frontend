@@ -17,7 +17,10 @@ const paths = {
   account: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0',
   sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5',
   moon: 'M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2',
   bell: 'M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  news: 'M4 9v6h4l9 4V5L8 9zM8 9v6M20.5 10v4M9 15l1 5h3l-1-3.5',
   signout: 'M14 4H5v16h9M10 12h11M17 8l4 4-4 4',
 }
 export type IconName = keyof typeof paths
