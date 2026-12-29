@@ -1,0 +1,108 @@
+/* Sign-in: a loaded bar runs in from the edge of the screen */
+main.login {
+  min-height: 100dvh;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  overflow: hidden;
+}
+
+.login > .round {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1;
+}
+
+main.login > form {
+  position: relative;
+  padding: clamp(1.5rem, 3vw, 2.75rem);
+  max-width: 30rem;
+  width: calc(100% + 2rem);
+  margin-left: -5rem;
+  align-items: center;
+}
+
+.barbell {
+  /* Plate colours of the sign-in barbell */
+  --red: #c8322b;
+  --blue: #1c56b0;
+  --yellow: #f0b400;
+  --green: #1e7d4b;
+  --steel: #8a949e;
+  --unit: min(1vh, 0.95vw);
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--unit) * 0.8);
+  padding-right: 14%;
+  background: linear-gradient(var(--steel), var(--steel)) center / 100% calc(var(--unit) * 5) no-repeat;
+}
+
+.plate {
+  width: calc(var(--unit) * 9);
+  height: calc(var(--unit) * 78);
+  border-radius: calc(var(--unit) * 1.6);
+  animation: load 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+.red {
+  background: var(--red);
+}
+
+.blue {
+  background: var(--blue);
+  animation-delay: 0.12s;
+}
+
+.yellow {
+  background: var(--yellow);
+  width: calc(var(--unit) * 7);
+  animation-delay: 0.24s;
+}
+
+.green {
+  background: var(--green);
+  width: calc(var(--unit) * 5);
+  animation-delay: 0.36s;
+}
+
+.collar {
+  width: calc(var(--unit) * 4);
+  height: calc(var(--unit) * 13);
+  background: #55616d;
+  border-radius: 3px;
+}
+
+@keyframes load {
+  from {
+    transform: translateX(60vw);
+  }
+}
+
+@media (max-width: 760px) {
+  main.login {
+    grid-template-columns: 1fr;
+    grid-template-rows: 26vh auto;
+    align-items: start;
+  }
+
+  .barbell {
+    --unit: 0.27vh;
+    justify-content: center;
+    padding: 0;
+  }
+
+  main.login > form {
+    width: auto;
+    margin: -2rem 1rem 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate {
+    animation: none;
+  }
+}

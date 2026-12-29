@@ -1,0 +1,46 @@
+.bell {
+  position: relative;
+}
+
+.count {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.35rem;
+  min-width: 1.3rem;
+  padding: 0 0.3rem;
+  border-radius: 99px;
+  background: #d12f28;
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1.3rem;
+}
+
+.notifications {
+  width: min(24rem, calc(100vw - 2rem));
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 22rem;
+    overflow-y: auto;
+  }
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0.7rem;
+    border-bottom: 1px solid var(--edge);
+
+    strong {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+.ends {
+  flex: none;
+  text-align: right;
+}
