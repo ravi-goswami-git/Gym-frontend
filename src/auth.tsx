@@ -1,15 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { api, loadSession, setSessionEndedHandler, storeSession, type Role, type Session, type User } from './api'
 
-export const homePath: Record<Role, string> = {
-  SuperAdmin: '/super-admin',
-  Admin: '/admin',
-  User: '/member',
-}
+/** The first part of every address: the gym's slug, or super-admin. The API never trusts it, only the signed-in user. */
+export const basePath = (user: User) => `/${user.gymSlug ?? 'super-admin'}`
+
+export const homePath = (user: User) => `${basePath(user)}/${user.mustChangePassword ? 'account' : 'dashboard'}`
 
 export const roleName: Record<Role, string> = {
   SuperAdmin: 'Super Admin',
+  TenantAdmin: 'Tenant Admin',
   Admin: 'Admin',
+  Trainer: 'Trainer',
   User: 'Member',
 }
 

@@ -400,3 +400,18 @@ dd {
   max-height: 14rem;
   margin: 0 0 0.6rem;
 }
+
+/* Cards one below the other */
+.stack {
+  display: grid;
+  gap: 1.1rem;
+
+  > *,
+  h1 {
+    margin-bottom: 0;
+  }
+
+  dl > div {
+    display: contents;
+  }
+}

@@ -1,11 +1,15 @@
 import '../styles/Login.scss'
 import { useState, type FormEvent } from 'react'
+import { Link, useParams } from 'react-router'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import ThemeButton from '../ThemeButton'
 
-export default function Login() {
+/** `gym` is empty for the Super Admin. Without it, the address names the gym: /iron-house. */
+export default function Login({ gym }: { gym?: string }) {
   const { setSession } = useAuth()
+  const params = useParams()
+  const slug = gym ?? params.slug
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -15,7 +19,9 @@ export default function Login() {
     setBusy(true)
     setError('')
     try {
-      setSession(await api.login(String(form.get('email')), String(form.get('password'))))
+      const session = await api.login(slug ?? String(form.get('gym')), String(form.get('email')), String(form.get('password')))
+      if (session.user.gymSlug) localStorage.setItem('gym-code', session.user.gymSlug)
+      setSession(session)
     } catch (e) {
       setError((e as Error).message)
       setBusy(false)
@@ -35,6 +41,15 @@ export default function Login() {
       <form onSubmit={submit}>
         <h1>Be-Fit Gym</h1>
         <p>Sign in with the account your gym or platform administrator gave you.</p>
+        {slug === undefined ? (
+          <label>
+            Gym code (empty for a Super Admin)
+            <input
+              name="gym" defaultValue={localStorage.getItem('gym-code') ?? ''} autoCapitalize="none" autoComplete="organization"
+              maxLength={40} placeholder="iron-house"
+            />
+          </label>
+        ) : <p>{slug ? <>Gym: <strong>{slug}</strong></> : 'Super Admin'}. <Link to="/">Use another gym</Link></p>}
         <label>
           Email
           <input name="email" type="email" autoComplete="username" required maxLength={200} autoFocus />
@@ -45,6 +60,7 @@ export default function Login() {
         </label>
         <p className="error" role="alert">{error}</p>
         <button disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        <p>Do you own a gym? <Link to="/sign-up">Register it</Link></p>
       </form>
     </main>
   )

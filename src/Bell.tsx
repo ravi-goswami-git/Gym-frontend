@@ -53,7 +53,7 @@ export default function Bell({ isAdmin }: { isAdmin: boolean }) {
           </ul>
         )}
         {isAdmin && items.length > 0 && (
-          <Link to="/admin/members" onClick={(e) => e.currentTarget.closest<HTMLElement>('[popover]')?.hidePopover()}>View members</Link>
+          <Link to="members" onClick={(e) => e.currentTarget.closest<HTMLElement>('[popover]')?.hidePopover()}>View members</Link>
         )}
       </div>
     </>

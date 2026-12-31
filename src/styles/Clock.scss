@@ -1,6 +1,4 @@
 .clock {
-  margin-right: auto;
-
   > button {
     display: flex;
     align-items: center;
@@ -31,6 +29,64 @@
   .icon {
     color: var(--link);
   }
+
+  .cards :is(.hour, .minute, .second) {
+    display: inline-block;
+    padding: 0.1rem 0.3rem;
+    border-radius: 5px;
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .dial {
+    --dial: var(--field);
+    --second: var(--link);
+    flex: none;
+    width: 3.25rem;
+    margin-left: -0.4rem;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+
+    circle {
+      fill: var(--dial);
+      stroke: var(--field-edge);
+    }
+
+    text {
+      fill: currentColor;
+      stroke: none;
+      font-size: 19px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .hour {
+      stroke-width: 7;
+    }
+
+    .minute {
+      stroke-width: 5;
+    }
+
+    .second {
+      stroke: var(--second);
+    }
+  }
+
+  .roman text {
+    font: 700 17px serif;
+  }
+
+  /* Always white with a red second hand, like the clocks at a station. */
+  .station {
+    --dial: #fff;
+    --second: #d3190f;
+    color: #16141f;
+    stroke-width: 5;
+    stroke-linecap: butt;
+  }
 }
 
 /* Opens in the middle of the screen where a browser cannot place it under the button. */
@@ -60,7 +116,7 @@
     flex-wrap: wrap;
   }
 
-  .clock {
+  .topbar-start {
     order: 1;
     width: 100%;
   }

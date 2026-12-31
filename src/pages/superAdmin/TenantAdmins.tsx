@@ -1,72 +1,51 @@
-import '../../styles/Admins.scss'
-import { Link } from 'react-router'
-import type { Admin, AdminRole, Gym, Plan } from '../../api'
-import { Active, Choice, Field } from '../admin/fields'
-import Manage, { text, useList } from '../Manage'
+import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import type { Admin, Gym } from '../../api'
+import Select from '../../Select'
+import { Active, activeBadge } from '../admin/fields'
+import Manage, { useList } from '../Manage'
+import { PersonFields } from '../tenantAdmin/Admins'
 
-export default function Admins() {
+export default function TenantAdmins() {
   const gyms = useList<Gym>('super-admin/gyms')
-  const roles = useList<AdminRole>('super-admin/roles')
-  const plans = useList<Plan>('super-admin/plans')
+  // The Gyms page links here with the gym already chosen.
+  const [params] = useSearchParams()
+  const [chosen, setChosen] = useState(params.get('gym'))
 
-  const hasGym = !!gyms.items?.length
-  const steps = [
-    { to: '/super-admin/plans', label: 'Add a platform plan', why: 'Every gym needs one.', done: hasGym || !!plans.items?.some((p) => p.isActive) },
-    { to: '/super-admin/gyms', label: 'Add a gym', why: 'Every Admin belongs to one.', done: hasGym },
-    { to: '/super-admin/roles', label: 'Add a role', why: 'It decides what the Admin can do.', done: !!roles.items?.length },
-  ]
-  const next = steps.find((step) => !step.done)
+  const approved = gyms.items?.filter((g) => !g.isPending)
+  const gym = approved?.find((g) => String(g.id) === chosen) ?? approved?.[0]
+  if (!gym)
+    return (
+      <>
+        <h1>Tenant admins</h1>
+        {gyms.error ? <p className="error" role="alert">{gyms.error}</p>
+          : approved ? <p className="notice">Every tenant admin belongs to a gym. First <Link to="../gyms?add">add a gym</Link>.</p>
+            : <p role="status">Loading…</p>}
+      </>
+    )
 
   return (
     <Manage<Admin>
-      title="Admins"
-      noun="Admin"
-      path="super-admin/admins"
-      intro={<>People who run a gym. What each one can do comes from their <Link to="/super-admin/roles">role</Link>.</>}
-      blocked={
-        gyms.error || roles.error || plans.error ||
-        ((!gyms.items || !roles.items || !plans.items) && 'Loading gyms and roles…') ||
-        (next && (
-          <>
-            <strong>Before you can add an Admin</strong>
-            <ol className="steps">
-              {steps.map((step) => (
-                <li key={step.to} className={step.done ? 'done' : undefined}>
-                  {step === next ? <Link to={step.to}>{step.label}</Link> : <span>{step.label}</span>}
-                  <small>{step.done ? 'Done' : step.why}</small>
-                </li>
-              ))}
-              <li><span>Come back here and choose Add Admin</span></li>
-            </ol>
-          </>
-        ))
-      }
-      columns={['Name', 'Email', 'Gym', 'Role', 'Status']}
-      cells={(a) => [a.fullName, a.email, a.gymName, a.roleName ?? 'No access', a.isActive ? 'Active' : 'Suspended']}
-      fields={(admin) => (
+      // Another gym starts with a new page, so an open form cannot save to the wrong gym.
+      key={gym.id}
+      title="Tenant admins"
+      noun="tenant admin"
+      path={`super-admin/gyms/${gym.id}/tenant-admins`}
+      intro={
         <>
-          <Field label="Full name" name="fullName" defaultValue={admin?.fullName} required autoFocus />
-          <Field label="Email, used to sign in" name="email" type="email" defaultValue={admin?.email} required autoComplete="off" />
-          <Field label="Phone (optional)" name="phone" type="tel" defaultValue={admin?.phone ?? ''} />
-          {admin ? <p>Gym: <strong>{admin.gymName}</strong></p> : <Choice label="Gym" name="gymId" options={gyms.items ?? []} />}
-          <Choice label="Role" name="adminRoleId" options={roles.items ?? []} value={admin?.adminRoleId} />
-          <Field
-            label={admin ? 'New temporary password (leave empty to keep the current one)' : 'Temporary password, at least 8 characters'}
-            name="password" type="password" required={!admin} minLength={8} maxLength={128} autoComplete="new-password"
-          />
-          <p>The Admin must replace a temporary password at the next sign-in.</p>
-          <Active value={admin?.isActive} label="Active: can sign in" />
+          The people who run <strong>{gym.name}</strong>. They can do everything in the gym, and they add its Admins and roles.
+          They sign in with the gym code <strong>{gym.slug}</strong> and must replace a temporary password.
+        </>
+      }
+      tools={<Select label="Gym" options={approved!} value={gym.id} onChange={setChosen} />}
+      columns={['Name', 'Email', 'Phone', 'Status']}
+      cells={(a) => [a.fullName, a.email, a.phone, activeBadge(a.isActive)]}
+      fields={(a) => (
+        <>
+          <PersonFields person={a} />
+          <Active value={a?.isActive} label="Active: can sign in" />
         </>
       )}
-      toBody={(values, admin) => ({
-        fullName: text(values, 'fullName'),
-        email: text(values, 'email'),
-        phone: text(values, 'phone'),
-        gymId: admin?.gymId ?? Number(values.get('gymId')),
-        adminRoleId: Number(values.get('adminRoleId')),
-        password: values.get('password') || null,
-        isActive: values.has('isActive'),
-      })}
     />
   )
 }

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import Select from '../../Select'
 import Manage, { useList } from '../Manage'
-import { Badge, Choice, day, Field, money, Tabs, useCanChange, useOptions, words } from './fields'
+import { Badge, Choice, day, Field, methodName, methods, money, Tabs, useCanChange, useOptions, words } from './fields'
 
 interface Item {
   id: number
@@ -21,7 +21,7 @@ type Status = 'Working' | 'UnderMaintenance' | 'Retired'
 const tone = { Working: 'good', UnderMaintenance: 'warn', Retired: 'off' } as const
 const statusBadge = (status: Status) => <Badge key="status" tone={tone[status]}>{words(status)}</Badge>
 
-const equipmentTabs = <Tabs links={[['/admin/equipment', 'Equipment'], ['/admin/equipment/history', 'Service history']]} />
+const equipmentTabs = <Tabs links={[['../equipment', 'Equipment'], ['../equipment/history', 'Service history']]} />
 
 export function Equipment() {
   const { options, blocked } = useOptions('branches')
@@ -42,7 +42,7 @@ export function Equipment() {
           e.lastServiceOn && day(e.lastServiceOn),
           e.nextServiceOn && (overdue(e) ? <Badge key="next" tone="warn">Overdue: {day(e.nextServiceOn)}</Badge> : day(e.nextServiceOn)),
           statusBadge(e.status),
-          <Link key="history" to={`/admin/equipment/history?equipment=${e.id}`} aria-label={`History of ${e.name}`}>View</Link>,
+          <Link key="history" to={`../equipment/history?equipment=${e.id}`} aria-label={`History of ${e.name}`}>View</Link>,
         ]}
         fields={(e) => (
           <>
@@ -90,7 +90,7 @@ export function EquipmentHistory() {
         query={equipment && `?equipmentId=${equipment}`}
         intro="Every entry, service and status change. The newest one sets the equipment's status. Service costs are not added to Expenses."
         canChange={useCanChange('Equipment')}
-        blocked={blocked || error || (!items && 'Loading…') || (items?.length === 0 && <>First add <Link to="/admin/equipment?add">equipment</Link>.</>)}
+        blocked={blocked || error || (!items && 'Loading…') || (items?.length === 0 && <>First add <Link to="../equipment?add">equipment</Link>.</>)}
         canEdit={(h) => h.kind === 'Service'}
         columns={['Equipment', 'Date', 'What happened', 'Details', 'Cost', 'Status after', 'Next service']}
         cells={(h) => [
@@ -128,6 +128,9 @@ interface Expense {
   amount: number
   spentOn: string
   description: string | null
+  vendor: string | null
+  method: string | null
+  reference: string | null
 }
 
 export function Expenses() {
@@ -137,50 +140,26 @@ export function Expenses() {
       title="Expenses"
       noun="expense"
       path="admin/expenses"
-      intro="What the gym spends. Reports subtract this from income."
+      intro="What the gym spends. Reports subtract this from income. Salaries paid under Staff appear here by themselves."
       canChange={useCanChange('Expenses')}
       blocked={blocked}
-      columns={['Category', 'Amount', 'Spent on', 'Branch', 'Description']}
-      cells={(e) => [e.category, money(e.amount), day(e.spentOn), e.branchName ?? 'Whole gym', e.description]}
+      columns={['Category', 'Amount', 'Spent on', 'Branch', 'Paid to', 'Paid by', 'Description']}
+      cells={(e) => [e.category, money(e.amount), day(e.spentOn), e.branchName ?? 'Whole gym', e.vendor, methodName(e.method), e.description]}
       fields={(e) => (
         <>
           <Choice
             label="Category" name="category" value={e?.category}
-            options={['Rent', 'Salary', 'Utilities', 'Equipment', 'Maintenance', 'Marketing', 'Other']}
+            options={['Rent', 'Salary', 'Utilities', 'Equipment', 'Maintenance', 'Marketing', 'Cleaning', 'Supplier', 'Other']}
           />
           <Field label="Amount" name="amount" type="number" min={0.01} max={999999999} step="0.01" defaultValue={e?.amount} required />
           <Field label="Spent on" name="spentOn" type="date" defaultValue={e?.spentOn ?? options?.today} required />
           <Choice label="Branch" name="branchId" options={options?.branches} value={e?.branchId} valueName={e?.branchName} none="Whole gym" />
+          <Field label="Paid to (optional)" name="vendor" defaultValue={e?.vendor ?? ''} />
+          <Choice label="Paid by" name="method" options={methods} value={e?.method} none="Not given" />
+          <Field label="Reference (optional)" name="reference" defaultValue={e?.reference ?? ''} />
           <Field label="Description (optional)" name="description" defaultValue={e?.description ?? ''} wide />
         </>
       )}
-    />
-  )
-}
-
-interface Month {
-  id: number
-  month: string
-  income: number
-  expenses: number
-  profit: number
-  newMembers: number
-  checkIns: number
-}
-
-export function Reports() {
-  return (
-    <Manage<Month>
-      title="Reports"
-      noun="month"
-      path="admin/reports"
-      intro="The last 12 months. Income counts payments in the month you received them."
-      canChange={false}
-      columns={['Month', 'Income', 'Expenses', 'Profit', 'New members', 'Check-ins']}
-      cells={(m) => [
-        new Date(`${m.month}T00:00`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }),
-        money(m.income), money(m.expenses), money(m.profit), m.newMembers, m.checkIns,
-      ]}
     />
   )
 }

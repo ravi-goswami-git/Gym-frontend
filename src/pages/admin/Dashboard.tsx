@@ -19,29 +19,33 @@ interface Figures {
   activeMemberships: number | null
   checkIns: Stat | null
   revenue: Stat | null
+  expenses: Stat | null
   trend: { day: string; checkIns: number | null; newMembers: number | null }[] | null
   plans: { name: string; count: number }[] | null
   activity: { kind: 'Joined' | 'CheckIn' | 'Payment'; name: string; at: string; amount: number | null }[]
   today: { checkIns: number | null; newMembers: number | null; classBookings: number | null; expiringSoon: number | null }
+  toDo: { unpaidInvoices: number | null; followUps: number | null; lowStock: number | null; servicesDue: number | null; leaveRequests: number | null }
 }
 
 const quickAdd: [to: string, label: string, icon: IconName, area: Area][] = [
-  ['/admin/members?add', 'Add member', 'members', 'Members'],
-  ['/admin/check-ins?add', 'Check in', 'checkin', 'Attendance'],
-  ['/admin/memberships?add', 'Sell membership', 'card', 'Payments'],
-  ['/admin/trainers?add', 'Add trainer', 'trainers', 'Trainers'],
-  ['/admin/classes?add', 'Add class', 'classes', 'Classes'],
-  ['/admin/plans?add', 'Add plan', 'plans', 'MembershipPlans'],
-  ['/admin/expenses?add', 'Add expense', 'expenses', 'Expenses'],
+  ['../members?add', 'Add member', 'members', 'Members'],
+  ['../leads?add', 'Add lead', 'leads', 'Leads'],
+  ['../check-ins?add', 'Check in', 'checkin', 'Attendance'],
+  ['../memberships?add', 'Sell membership', 'card', 'Payments'],
+  ['../trainers?add', 'Add trainer', 'trainers', 'Trainers'],
+  ['../classes?add', 'Add class', 'classes', 'Classes'],
+  ['../plans?add', 'Add plan', 'plans', 'MembershipPlans'],
+  ['../expenses?add', 'Add expense', 'expenses', 'Expenses'],
 ]
 
-/** Without an earlier figure it shows no change. */
-function Tile({ icon, label, now, before, days, show = (n) => n.toLocaleString('en-IN') }: {
+/** Without an earlier figure it shows no change. For a cost, less is better. */
+export function Tile({ icon, label, now, before, days, isCost = false, show = (n) => n.toLocaleString('en-IN') }: {
   icon: IconName
   label: string
   now: number
   before?: number
   days?: number
+  isCost?: boolean
   show?: (value: number) => string
 }) {
   const change = now - (before ?? now)
@@ -55,7 +59,7 @@ function Tile({ icon, label, now, before, days, show = (n) => n.toLocaleString('
         {before !== undefined && (
           <span className="change">
             {change === 0 ? 'No change' : (
-              <Badge tone={change > 0 ? 'good' : 'warn'}>{change > 0 ? '↑ Up' : '↓ Down'} {size}</Badge>
+              <Badge tone={change > 0 === isCost ? 'warn' : 'good'}>{change > 0 ? '↑ Up' : '↓ Down'} {size}</Badge>
             )}
             <small>in {days} days</small>
           </span>
@@ -103,11 +107,16 @@ export default function Dashboard() {
   const both = data?.trend?.[0].checkIns != null && data.trend[0].newMembers != null
   const seriesName = { checkIns: 'Check-ins', newMembers: 'New members' }
 
-  const today: [IconName, string, number | null | undefined][] = [
+  const today: [IconName, string, number | null | undefined, to?: string][] = [
     ['checkin', 'Check-ins', data?.today.checkIns],
     ['members', 'New members', data?.today.newMembers],
     ['classes', 'Class bookings', data?.today.classBookings],
     ['card', 'Memberships ending within 7 days', data?.today.expiringSoon],
+    ['billing', 'Unpaid invoices', data?.toDo.unpaidInvoices, '../payments'],
+    ['leads', 'Lead follow-ups due', data?.toDo.followUps, '../leads'],
+    ['inventory', 'Products low in stock', data?.toDo.lowStock, '../inventory'],
+    ['equipment', 'Equipment services overdue', data?.toDo.servicesDue, '../equipment'],
+    ['staff', 'Leave requests to answer', data?.toDo.leaveRequests, '../staff/leave'],
   ]
 
   return (
@@ -141,6 +150,7 @@ export default function Dashboard() {
             {data.activeMemberships !== null && <Tile icon="card" label="Active memberships" now={data.activeMemberships} />}
             {data.checkIns && <Tile icon="checkin" label="Check-ins" {...data.checkIns} days={figures.days} />}
             {data.revenue && <Tile icon="billing" label="Money received" {...data.revenue} days={figures.days} show={money} />}
+            {data.expenses && <Tile icon="expenses" label="Expenses" {...data.expenses} days={figures.days} isCost show={money} />}
           </div>
 
           <div className="panels">
@@ -170,7 +180,7 @@ export default function Dashboard() {
             )}
             {data.plans && (
               <section className="card">
-                <header><h2>Memberships by plan</h2><Link to="/admin/memberships">View all</Link></header>
+                <header><h2>Memberships by plan</h2><Link to="../memberships">View all</Link></header>
                 {data.plans.length ? <Donut parts={data.plans} unit="active" /> : <p>No active memberships yet.</p>}
               </section>
             )}
@@ -197,10 +207,10 @@ export default function Dashboard() {
               <section className="card">
                 <header><h2>Today at a glance</h2></header>
                 <ul className="activity">
-                  {today.map(([icon, label, value]) => value != null && (
+                  {today.map(([icon, label, value, to]) => value != null && (
                     <li key={label}>
                       <span className="tile-icon"><Icon name={icon} /></span>
-                      <span>{label}</span>
+                      <span>{to ? <Link to={to}>{label}</Link> : label}</span>
                       <strong className="figure">{value}</strong>
                     </li>
                   ))}
@@ -211,7 +221,7 @@ export default function Dashboard() {
               <section className="card promo">
                 <h2>Grow your memberships</h2>
                 <p>Sell or renew a membership. The invoice is made for you.</p>
-                <Link className="button lime" to="/admin/memberships?add">Sell membership</Link>
+                <Link className="button lime" to="../memberships?add">Sell membership</Link>
               </section>
             )}
           </div>

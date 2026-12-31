@@ -10,11 +10,11 @@ export default function Roles() {
     <Manage<AdminRole>
       title="Roles and access"
       noun="role"
-      path="super-admin/roles"
+      path="admin/roles"
       intro={
         <>
-          A role is a set of permissions, not a person. To add a person, go to <Link to="/super-admin">Admins</Link>.
-          Roles are shared by all gyms: editing one changes every Admin who has it.
+          A role is a set of permissions, not a person. To add a person, go to <Link to="../admins">Admins</Link>.
+          Editing a role changes every Admin who has it.
         </>
       }
       columns={['Role', 'Description', 'Can view and change', 'Can only view', 'Admins']}

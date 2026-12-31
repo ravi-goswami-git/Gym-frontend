@@ -1,4 +1,4 @@
-export type Role = 'SuperAdmin' | 'Admin' | 'User'
+export type Role = 'SuperAdmin' | 'TenantAdmin' | 'Admin' | 'Trainer' | 'User'
 
 export type AccessLevel = 'View' | 'Manage'
 
@@ -16,6 +16,11 @@ export const areaName = {
   Expenses: 'Expenses',
   Reports: 'Reports',
   News: 'News and posters',
+  Leads: 'Leads',
+  Staff: 'Staff and salaries',
+  Inventory: 'Inventory',
+  Settings: 'Gym settings',
+  AuditLog: 'Audit log',
 }
 export type Area = keyof typeof areaName
 export const areas = Object.keys(areaName) as Area[]
@@ -28,6 +33,8 @@ export interface User {
   role: Role
   gymId: number | null
   gymName: string | null
+  /** The gym code, used to sign in. */
+  gymSlug: string | null
   mustChangePassword: boolean
   access: Access | null
 }
@@ -36,6 +43,8 @@ export interface Plan {
   id: number
   name: string
   monthlyPrice: number
+  quarterlyPrice: number | null
+  annualPrice: number | null
   maxBranches: number
   maxMembers: number
   isActive: boolean
@@ -43,6 +52,8 @@ export interface Plan {
 
 export interface Gym {
   id: number
+  /** The gym code people sign in with. It also names the gym's own database. */
+  slug: string
   name: string
   email: string | null
   phone: string | null
@@ -52,6 +63,14 @@ export interface Gym {
   planName: string
   planExpiresOn: string | null
   isActive: boolean
+  isTrial: boolean
+  /** Signed up by itself and waits for approval. */
+  isPending: boolean
+  monthlyPrice: number
+  branches: number
+  maxBranches: number
+  members: number
+  maxMembers: number
 }
 
 export interface AdminRole {
@@ -62,13 +81,12 @@ export interface AdminRole {
   adminCount: number
 }
 
+/** An Admin or a tenant admin. A tenant admin has no role, because they can do everything. */
 export interface Admin {
   id: number
   fullName: string
   email: string
   phone: string | null
-  gymId: number
-  gymName: string
   adminRoleId: number | null
   roleName: string | null
   isActive: boolean
@@ -158,7 +176,7 @@ async function request<T>(
 }
 
 export const api = {
-  login: (email: string, password: string) => request<Session>('/api/auth/login', { email, password }),
+  login: (gym: string, email: string, password: string) => request<Session>('/api/auth/login', { gym, email, password }),
   me: () => request<User>('/api/auth/me'),
   changePassword: (currentPassword: string, newPassword: string) =>
     request<Session>('/api/auth/change-password', { currentPassword, newPassword }),

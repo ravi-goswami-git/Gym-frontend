@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router'
 import { api } from '../api'
 import { roleName, useAuth } from '../auth'
 
 export default function Account() {
   const { user, setSession } = useAuth()
+  const navigate = useNavigate()
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -21,6 +23,7 @@ export default function Account() {
     setBusy(true)
     try {
       setSession(await api.changePassword(String(values.get('current')), String(values.get('new'))))
+      if (user!.mustChangePassword) navigate('../dashboard', { replace: true })
       form.reset()
       setSaved(true)
     } catch (e) {
