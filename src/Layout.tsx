@@ -1,60 +1,88 @@
 import './styles/Layout.scss'
 import { useState } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import type { Area } from './api'
-import { roleName, useAuth } from './auth'
+import { basePath, homePath, roleName, useAuth } from './auth'
 import Bell from './Bell'
 import Clock from './Clock'
 import Icon, { type IconName } from './Icon'
 import ThemeButton from './ThemeButton'
 
+/** `to` is relative to the gym's address, such as /iron-house. */
 type Item = [to: string, label: string, icon: IconName, area?: Area]
 
 const superAdminMenu: Item[] = [
-  ['/super-admin', 'Admins', 'members'],
-  ['/super-admin/roles', 'Roles and access', 'roles'],
-  ['/super-admin/gyms', 'Gyms', 'trainers'],
-  ['/super-admin/plans', 'Platform plans', 'card'],
+  ['dashboard', 'Overview', 'dashboard'],
+  ['gyms', 'Gyms', 'trainers'],
+  ['tenant-admins', 'Tenant admins', 'members'],
+  ['plans', 'Platform plans', 'card'],
+  ['payments', 'Gym payments', 'billing'],
+  ['audit', 'Audit log', 'audit'],
 ]
 const adminMenu: Item[] = [
-  ['/admin', 'Dashboard', 'dashboard'],
-  ['/admin/members', 'Members', 'members', 'Members'],
-  ['/admin/news', 'News and posters', 'news', 'News'],
-  ['/admin/memberships', 'Memberships', 'card', 'Payments'],
-  ['/admin/payments', 'Payments', 'billing', 'Payments'],
-  ['/admin/check-ins', 'Check-ins', 'checkin', 'Attendance'],
-  ['/admin/classes', 'Classes', 'classes', 'Classes'],
-  ['/admin/trainers', 'Trainers', 'trainers', 'Trainers'],
-  ['/admin/training', 'Workouts and diets', 'training', 'Training'],
-  ['/admin/plans', 'Membership plans', 'plans', 'MembershipPlans'],
-  ['/admin/branches', 'Branches', 'branches', 'Branches'],
-  ['/admin/equipment', 'Equipment', 'equipment', 'Equipment'],
-  ['/admin/expenses', 'Expenses', 'expenses', 'Expenses'],
-  ['/admin/reports', 'Reports', 'reports', 'Reports'],
+  ['dashboard', 'Dashboard', 'dashboard'],
+  ['members', 'Members', 'members', 'Members'],
+  ['leads', 'Leads', 'leads', 'Leads'],
+  ['news', 'News and posters', 'news', 'News'],
+  ['memberships', 'Memberships', 'card', 'Payments'],
+  ['payments', 'Payments', 'billing', 'Payments'],
+  ['check-ins', 'Check-ins', 'checkin', 'Attendance'],
+  ['classes', 'Classes', 'classes', 'Classes'],
+  ['trainers', 'Trainers', 'trainers', 'Trainers'],
+  ['staff', 'Staff and salaries', 'staff', 'Staff'],
+  ['training', 'Workouts and diets', 'training', 'Training'],
+  ['plans', 'Membership plans', 'plans', 'MembershipPlans'],
+  ['branches', 'Branches', 'branches', 'Branches'],
+  ['equipment', 'Equipment', 'equipment', 'Equipment'],
+  ['inventory', 'Inventory', 'inventory', 'Inventory'],
+  ['expenses', 'Expenses', 'expenses', 'Expenses'],
+  ['reports', 'Reports', 'reports', 'Reports'],
+  ['settings', 'Gym settings', 'settings', 'Settings'],
+  ['audit', 'Audit log', 'audit', 'AuditLog'],
+]
+/** A tenant admin sees the whole admin menu and these. */
+const tenantAdminMenu: Item[] = [
+  ['admins', 'Admins', 'members'],
+  ['roles', 'Roles and access', 'roles'],
+]
+const trainerMenu: Item[] = [
+  ['dashboard', 'Home', 'dashboard'],
+  ['attendance', 'My attendance', 'checkin'],
+  ['leave', 'My leave', 'classes'],
+  ['holidays', 'Holidays', 'news'],
 ]
 
 export default function Layout() {
   const { user: signedIn, setSession } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const user = signedIn!
   const [open, setOpen] = useState(localStorage.getItem('sidebar') !== 'closed')
 
   const menu: Item[] = user.mustChangePassword
     ? []
-    : user.role === 'SuperAdmin'
-      ? superAdminMenu
-      : user.role === 'Admin'
-        ? adminMenu.filter(([, , , area]) => !area || user.access?.[area])
-        : [['/member', 'Home', 'dashboard']]
+    : {
+        SuperAdmin: superAdminMenu,
+        TenantAdmin: [...adminMenu, ...tenantAdminMenu],
+        Admin: adminMenu.filter(([, , , area]) => !area || user.access?.[area]),
+        Trainer: trainerMenu,
+        User: [['dashboard', 'Home', 'dashboard']] satisfies Item[],
+      }[user.role]
 
   function toggleSidebar() {
     localStorage.setItem('sidebar', open ? 'closed' : 'open')
     setOpen(!open)
   }
 
+  function goBack() {
+    // The router counts the pages opened in this tab. Without an earlier one, back would leave the app.
+    if (window.history.state?.idx > 0) navigate(-1)
+    else navigate(homePath(user), { replace: true })
+  }
+
   function signOut() {
     setSession(null)
-    navigate('/', { replace: true })
+    navigate(basePath(user), { replace: true })
   }
 
   return (
@@ -74,7 +102,7 @@ export default function Layout() {
         </div>
         <nav id="main-menu" aria-label="Main">
           {menu.map(([to, label, icon]) => (
-            <NavLink key={to} to={to} end={to === '/admin' || to === '/super-admin'} title={open ? undefined : label}>
+            <NavLink key={to} to={to} title={open ? undefined : label}>
               <Icon name={icon} />
               <span>{label}</span>
             </NavLink>
@@ -83,8 +111,13 @@ export default function Layout() {
       </aside>
       <div className="page">
         <header className="topbar">
-          <Clock userId={user.id} />
-          {user.role !== 'SuperAdmin' && !user.mustChangePassword && <Bell isAdmin={user.role === 'Admin'} />}
+          <div className="topbar-start">
+            {pathname !== homePath(user) && !user.mustChangePassword && (
+              <button type="button" className="back" onClick={goBack}><Icon name="back" />Back</button>
+            )}
+            <Clock userId={user.id} />
+          </div>
+          {!['SuperAdmin', 'Trainer'].includes(user.role) && !user.mustChangePassword && <Bell isAdmin={user.role !== 'User'} />}
           <ThemeButton />
           <button type="button" className="profile" popoverTarget="profile-menu">
             <span className="avatar" aria-hidden="true">{initials(user.fullName)}</span>
@@ -98,7 +131,7 @@ export default function Layout() {
               <strong>{user.fullName}</strong>
               <small>{user.email}</small>
             </p>
-            <Link to="/account"><Icon name="account" />Account and password</Link>
+            <Link to="account"><Icon name="account" />Account and password</Link>
             <button type="button" onClick={signOut}><Icon name="signout" />Sign out</button>
           </div>
         </header>

@@ -3,7 +3,7 @@ import { api } from '../../api'
 import Manage, { useList } from '../Manage'
 import { Active, activeBadge, Badge, Choice, day, Field, Tabs, time, useCanChange, useOptions } from './fields'
 
-const tabs = <Tabs links={[['/admin/classes', 'Classes'], ['/admin/classes/sessions', 'Schedule'], ['/admin/classes/bookings', 'Bookings']]} />
+const tabs = <Tabs links={[['../classes', 'Classes'], ['../classes/sessions', 'Schedule'], ['../classes/bookings', 'Bookings']]} />
 
 interface GymClass {
   id: number
@@ -65,7 +65,7 @@ export function Sessions() {
         title="Schedule"
         noun="session"
         path="admin/sessions"
-        intro="Each time a class takes place, newest first."
+        intro="Each time a class takes place, newest first. A trainer cannot have two sessions at once."
         canChange={useCanChange('Classes')}
         blocked={blocked || classes.error || (!offered && 'Loading…') || (offered?.length === 0 && 'First add a class under Classes.')}
         columns={['Class', 'Day', 'Time', 'Minutes', 'Trainer', 'Booked', 'Status']}
@@ -80,6 +80,7 @@ export function Sessions() {
             <Field label="Starts at" name="startsAt" type="datetime-local" defaultValue={s?.startsAt.slice(0, 16) ?? `${options?.today}T07:00`} required />
             <Field label="Length in minutes" name="minutes" type="number" min={5} max={600} defaultValue={s?.minutes ?? 60} required />
             <Field label="Places" name="capacity" type="number" min={1} max={10000} defaultValue={s?.capacity ?? 20} required />
+            {!s && <Field label="Weeks in a row" name="weeks" type="number" min={1} max={52} defaultValue={1} required />}
             <Choice
               label="Status" name="isCancelled" value={String(s?.isCancelled ?? false)}
               options={[{ id: 'false', name: 'On' }, { id: 'true', name: 'Cancelled' }]}
@@ -97,7 +98,7 @@ interface Booking {
   memberName: string
   className: string
   startsAt: string
-  status: 'Booked' | 'Attended' | 'NoShow' | 'Cancelled'
+  status: 'Booked' | 'Attended' | 'NoShow' | 'Cancelled' | 'Waitlisted'
 }
 
 export function Bookings() {
@@ -114,13 +115,13 @@ export function Bookings() {
         noun="booking"
         path="admin/bookings"
         query={date && `?day=${date}`}
-        intro="Who has a place in which session, by day."
+        intro="Who has a place in which session, by day. When a session is full, new bookings join the waiting list."
         canChange={useCanChange('Classes')}
         blocked={blocked || sessions.error || (!open && 'Loading…') || (open?.length === 0 && 'First add an upcoming session under Schedule.')}
         columns={['Member', 'Class', 'Day', 'Time', 'Status']}
         cells={(b) => [
           b.memberName, b.className, day(b.startsAt), time(b.startsAt),
-          <Badge key="status" tone={b.status === 'NoShow' ? 'warn' : b.status === 'Cancelled' ? 'off' : 'good'}>{b.status === 'NoShow' ? 'No show' : b.status}</Badge>,
+          <Badge key="status" tone={b.status === 'NoShow' || b.status === 'Waitlisted' ? 'warn' : b.status === 'Cancelled' ? 'off' : 'good'}>{b.status === 'NoShow' ? 'No show' : b.status === 'Waitlisted' ? 'Waiting list' : b.status}</Badge>,
         ]}
         canEdit={() => false}
         tools={
@@ -135,12 +136,12 @@ export function Bookings() {
             <Choice
               label="Session" name="classSessionId"
               options={open?.map((s) => ({
-                id: s.id, name: `${s.className}, ${day(s.startsAt)} ${time(s.startsAt)} (${Math.max(0, s.capacity - s.booked)} left)`,
+                id: s.id, name: `${s.className}, ${day(s.startsAt)} ${time(s.startsAt)} (${s.booked < s.capacity ? `${s.capacity - s.booked} left` : 'full, waiting list'})`,
               }))}
             />
           </>
         )}
-        actions={(b, run) => b.status === 'Booked' && (['Attended', 'NoShow', 'Cancelled'] as const).map((status) => (
+        actions={(b, run) => (b.status === 'Booked' ? (['Attended', 'NoShow', 'Cancelled'] as const) : b.status === 'Waitlisted' ? (['Cancelled'] as const) : []).map((status) => (
           <button key={status} type="button" className="quiet" onClick={() => run(() => api.save('admin/bookings', b.id, { status }))}>
             {status === 'NoShow' ? 'No show' : status === 'Cancelled' ? 'Cancel booking' : 'Attended'}
           </button>

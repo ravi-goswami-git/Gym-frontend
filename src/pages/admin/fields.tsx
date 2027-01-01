@@ -10,6 +10,12 @@ export interface Option {
   name: string
 }
 
+export const methods = [
+  { id: 'Cash', name: 'Cash' }, { id: 'Card', name: 'Card' }, { id: 'Upi', name: 'UPI' },
+  { id: 'BankTransfer', name: 'Bank transfer' }, { id: 'Online', name: 'Online' },
+]
+export const methodName = (id: string | null) => methods.find((m) => m.id === id)?.name
+
 export interface Options {
   /** Today in the gym's own time. */
   today: string
@@ -17,13 +23,15 @@ export interface Options {
   trainers: Option[]
   members: (Option & { branchId: number })[]
   plans: (Option & { price: number; durationMonths: number })[]
+  staff: Option[]
 }
 
 const missing = {
-  branches: ['a branch', '/admin/branches'],
-  trainers: ['a trainer', '/admin/trainers'],
-  members: ['a member', '/admin/members'],
-  plans: ['a membership plan', '/admin/plans'],
+  branches: ['a branch', '../branches'],
+  trainers: ['a trainer', '../trainers'],
+  members: ['a member', '../members'],
+  plans: ['a membership plan', '../plans'],
+  staff: ['an employee', '../staff'],
 } as const
 
 /** The choices for a form, and why the form cannot open yet: still loading, or a needed list is empty. */

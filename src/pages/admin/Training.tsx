@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import Manage, { text } from '../Manage'
 import { Choice, day, Field, Tabs, useCanChange, useOptions, type Options } from './fields'
 
-const tabs = <Tabs links={[['/admin/training', 'Workout plans'], ['/admin/training/diets', 'Diet plans']]} />
+const tabs = <Tabs links={[['../training', 'Workout plans'], ['../training/diets', 'Diet plans'], ['../training/progress', 'Progress']]} />
 const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
 interface Plan {
@@ -149,6 +149,52 @@ export function Diets() {
           </>
         )}
         toBody={(values) => ({ ...planBody(values), meals: readLines(values, 'line.', ['name', 'eatAt', 'items', 'calories']) })}
+      />
+    </>
+  )
+}
+
+interface Measurement {
+  id: number
+  memberId: number
+  memberName: string
+  recordedOn: string
+  weightKg: number
+  bodyFatPercent: number | null
+  chestCm: number | null
+  waistCm: number | null
+  hipCm: number | null
+  armCm: number | null
+  notes: string | null
+}
+
+export function Progress() {
+  const { options, blocked } = useOptions('members')
+  return (
+    <>
+      {tabs}
+      <Manage<Measurement>
+        title="Progress"
+        noun="measurement"
+        path="admin/progress"
+        intro="Weight and body measurements of each member over time."
+        canChange={useCanChange('Training')}
+        blocked={blocked}
+        columns={['Member', 'Date', 'Weight (kg)', 'Body fat (%)', 'Chest (cm)', 'Waist (cm)', 'Hip (cm)', 'Arm (cm)', 'Notes']}
+        cells={(p) => [p.memberName, day(p.recordedOn), p.weightKg, p.bodyFatPercent, p.chestCm, p.waistCm, p.hipCm, p.armCm, p.notes]}
+        fields={(p) => (
+          <>
+            <Choice label="Member" name="memberId" options={options?.members} value={p?.memberId} valueName={p?.memberName} />
+            <Field label="Date" name="recordedOn" type="date" max={options?.today} defaultValue={p?.recordedOn ?? options?.today} required />
+            <Field label="Weight in kg" name="weightKg" type="number" min={20} max={500} step="0.1" defaultValue={p?.weightKg} required />
+            <Field label="Body fat in % (optional)" name="bodyFatPercent" type="number" min={1} max={80} step="0.1" defaultValue={p?.bodyFatPercent ?? ''} />
+            <Field label="Chest in cm (optional)" name="chestCm" type="number" min={20} max={300} step="0.1" defaultValue={p?.chestCm ?? ''} />
+            <Field label="Waist in cm (optional)" name="waistCm" type="number" min={20} max={300} step="0.1" defaultValue={p?.waistCm ?? ''} />
+            <Field label="Hip in cm (optional)" name="hipCm" type="number" min={20} max={300} step="0.1" defaultValue={p?.hipCm ?? ''} />
+            <Field label="Arm in cm (optional)" name="armCm" type="number" min={5} max={100} step="0.1" defaultValue={p?.armCm ?? ''} />
+            <Field label="Notes (optional)" name="notes" defaultValue={p?.notes ?? ''} wide />
+          </>
+        )}
       />
     </>
   )

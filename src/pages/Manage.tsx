@@ -1,5 +1,5 @@
 import '../styles/Manage.scss'
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { isValidElement, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { api } from '../api'
 
@@ -28,6 +28,26 @@ export function useList<T>(path: string) {
 
 /** A form value as text, or null when it is empty. */
 export const text = (values: FormData, name: string) => String(values.get(name) ?? '').trim() || null
+
+/** What a cell says, without its markup. */
+function textOf(node: ReactNode): string {
+  if (node == null || typeof node === 'boolean') return ''
+  if (Array.isArray(node)) return node.map(textOf).join('')
+  return isValidElement<{ children?: ReactNode }>(node) ? textOf(node.props.children) : String(node)
+}
+
+/** Saves the rows as a file that Excel opens. */
+function exportCsv(title: string, rows: string[][]) {
+  // A leading =, +, - or @ would make Excel run the cell as a formula.
+  const cell = (value: string) => `"${(/^[=+\-@\t\r]/.test(value) ? `'${value}` : value).replaceAll('"', '""')}"`
+  const csv = rows.map((row) => row.map(cell).join(',')).join('\r\n')
+  const link = document.createElement('a')
+  // The mark at the start tells Excel that the file is UTF-8.
+  link.href = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv' }))
+  link.download = `${title}.csv`
+  link.click()
+  URL.revokeObjectURL(link.href)
+}
 
 /** Every field by its name. The API reads numbers and dates from text. */
 const allFields = (values: FormData) => ({
@@ -77,7 +97,7 @@ export default function Manage<T extends { id: number }>(props: Props<T>) {
   const item = editing === 'new' ? null : editing
 
   const rows = items?.map((row) => ({ row, cells: props.cells(row) })).filter(({ cells }) =>
-    cells.some((cell) => typeof cell !== 'object' && String(cell).toLowerCase().includes(search.trim().toLowerCase())))
+    cells.some((cell) => textOf(cell).toLowerCase().includes(search.trim().toLowerCase())))
   const hasActions = canChange && !!(props.fields || props.actions)
 
   function open(target: T | 'new' | null) {
@@ -131,11 +151,16 @@ export default function Manage<T extends { id: number }>(props: Props<T>) {
         </form>
       )}
 
-      {(props.tools || (items && items.length > 8)) && (
+      {(props.tools || !!items?.length) && (
         <div className="filters">
           {props.tools}
           {items && items.length > 8 && (
             <input type="search" placeholder="Search this list" aria-label="Search this list" value={search} onChange={(e) => setSearch(e.target.value)} />
+          )}
+          {!!rows?.length && (
+            <button type="button" className="secondary" onClick={() => exportCsv(props.title, [props.columns, ...rows.map(({ cells }) => cells.map(textOf))])}>
+              Export
+            </button>
           )}
         </div>
       )}
@@ -160,7 +185,7 @@ export default function Manage<T extends { id: number }>(props: Props<T>) {
                         <button
                           type="button"
                           className="quiet"
-                          aria-label={`${editLabel} ${String(cells[0])}`}
+                          aria-label={`${editLabel} ${textOf(cells[0])}`}
                           onClick={() => {
                             open(row)
                             window.scrollTo({ top: 0 })
